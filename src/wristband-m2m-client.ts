@@ -4,13 +4,13 @@ import { MAX_RETRIES, RETRY_DELAY_MS, TOKEN_EXPIRATION_BUFFER_SECONDS } from './
 import { sleep } from './utils';
 
 function validateConfig(config: WristbandM2MAuthConfig): void {
-  if (!config.clientId || !config.clientId.trim()) {
+  if (!config.clientId?.trim()) {
     throw new Error('clientId is required');
   }
-  if (!config.clientSecret || !config.clientSecret.trim()) {
+  if (!config.clientSecret?.trim()) {
     throw new Error('clientSecret is required');
   }
-  if (!config.wristbandApplicationVanityDomain || !config.wristbandApplicationVanityDomain.trim()) {
+  if (!config.wristbandApplicationVanityDomain?.trim()) {
     throw new Error('wristbandApplicationVanityDomain is required');
   }
   if (config.tokenExpirationBuffer !== undefined && config.tokenExpirationBuffer < 0) {
@@ -31,8 +31,8 @@ export class WristbandM2MClientImpl implements WristbandM2MClient {
   private readonly config: WristbandM2MAuthConfig;
   private readonly tokenExpirationBuffer: number;
 
-  private cachedToken: string = '';
-  private tokenExpiration: number = 0;
+  private cachedToken = '';
+  private tokenExpiration = 0;
   private refreshPromise: Promise<void> | null = null;
 
   constructor(config: WristbandM2MAuthConfig) {
@@ -128,60 +128,18 @@ export class WristbandM2MClientImpl implements WristbandM2MClient {
     }
   }
 
-  // private async doRefresh(): Promise<void> {
-  //   // Double-checked locking: another caller may have refreshed while we were waiting
-  //   if (this.isTokenValid()) {
-  //     return;
-  //   }
-
-  //   let lastError: TokenRequestError | null = null;
-
-  //   for (let attempt = 1; attempt <= MAX_RETRIES; attempt += 1) {
-  //     try {
-  //       const tokenResponse = await fetchM2MToken(this.config);
-
-  //       // Apply expiration buffer. If expires_in <= buffer, use the buffer as fallback
-  //       // so the token is immediately considered expired, forcing a fresh fetch every call.
-  //       // If expires_in <= buffer, this resolves to a past timestamp, meaning
-  //       // _isTokenValid() will always return false and every call will fetch a fresh token.
-  //       // This is the correct safe behavior for tokens with very short lifetimes.
-  //       this.tokenExpiration = Date.now() + (tokenResponse.expires_in - this.tokenExpirationBuffer) * 1000;
-  //       this.cachedToken = tokenResponse.access_token;
-  //       return;
-  //     } catch (err) {
-  //       // Only retry on 5xx errors
-  //       if (err instanceof TokenRequestError && err.status >= 500) {
-  //         lastError = err;
-  //         if (attempt < MAX_RETRIES) {
-  //           await sleep(RETRY_DELAY_MS);
-  //         }
-  //         continue;
-  //       }
-
-  //       // All other errors (4xx, network, etc.) fail immediately
-  //       throw err;
-  //     }
-  //   }
-
-  //   // All retries exhausted
-  //   if (lastError) {
-  //     throw lastError;
-  //   }
-  // }
-
   private scheduleBackgroundRefresh(intervalMs: number): void {
-    const refresh = async () => {
-      try {
-        await this.refreshToken();
-      } catch (err) {
+    const refresh = (): void => {
+      this.refreshToken().catch(() => {
         // Background refresh failures are silently swallowed. The next
         // foreground getToken() call will retry if the token is still invalid.
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (setTimeout(refresh, intervalMs) as any).unref?.();
+      }).finally(() => {
+        const handle = setTimeout(refresh, intervalMs);
+        (handle as unknown as { unref?: () => void }).unref?.();
+      });
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (setTimeout(refresh, intervalMs) as any).unref?.();
+    const handle = setTimeout(refresh, intervalMs);
+    (handle as unknown as { unref?: () => void }).unref?.();
   }
 }

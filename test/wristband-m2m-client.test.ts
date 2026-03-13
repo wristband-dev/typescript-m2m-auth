@@ -321,7 +321,7 @@ describe('WristbandM2MClient', () => {
     test('background refresh callback fetches a token and reschedules', async () => {
       fetchSpy.mockResolvedValue({ ok: true, json: async () => mockTokenResponse } as Response);
 
-      let capturedCallback: (() => Promise<void>) | null = null;
+      let capturedCallback: (() => void) | null = null;
       let scheduleCount = 0;
       jest.spyOn(globalThis, 'setTimeout').mockImplementation((fn: any) => {
         capturedCallback = fn;
@@ -332,7 +332,8 @@ describe('WristbandM2MClient', () => {
       createWristbandM2MClient({ ...BASE_CONFIG, backgroundTokenRefreshInterval: 120 });
       expect(scheduleCount).toBe(1);
 
-      await capturedCallback!();
+      capturedCallback!();
+      await new Promise(process.nextTick);
 
       expect(scheduleCount).toBe(2);
       expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -341,7 +342,7 @@ describe('WristbandM2MClient', () => {
     test('background refresh callback swallows errors and still reschedules', async () => {
       fetchSpy.mockRejectedValue(new Error('network failure'));
 
-      let capturedCallback: (() => Promise<void>) | null = null;
+      let capturedCallback: (() => void) | null = null;
       let scheduleCount = 0;
       jest.spyOn(globalThis, 'setTimeout').mockImplementation((fn: any) => {
         capturedCallback = fn;
@@ -352,7 +353,9 @@ describe('WristbandM2MClient', () => {
       createWristbandM2MClient({ ...BASE_CONFIG, backgroundTokenRefreshInterval: 120 });
       expect(scheduleCount).toBe(1);
 
-      await expect(capturedCallback!()).resolves.toBeUndefined();
+      capturedCallback!();
+      await new Promise(process.nextTick);
+
       expect(scheduleCount).toBe(2);
     });
   });

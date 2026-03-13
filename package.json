@@ -2,7 +2,7 @@
   "name": "@wristband/typescript-m2m-auth",
   "description": "A runtime-agnostic SDK for Wristband Machine-to-Machine OAuth2 authentication. Works in any environment with a native fetch API.",
   "author": "Wristband",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "private": false,
   "homepage": "https://wristband.dev",

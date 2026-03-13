@@ -50,7 +50,7 @@ jobs:
       - name: Test Deno compatibility
         run: |
           cat > deno_test.ts << 'EOF'
-          import { createWristbandM2MClient } from "./dist/index.esm.js";
+          import { createWristbandM2MClient } from "./dist/esm/index.js";
 
           console.log('✅ Deno successfully imported the Wristband M2M Auth SDK');
 

@@ -3,40 +3,73 @@ name: Test
 on:
   push:
     paths-ignore:
-      - 'docs/**'
       - 'README.md'
       - 'LICENSE'
-      - '.editorconfig'
     branches:
       - main
-      - master
   pull_request:
     paths-ignore:
-      - 'docs/**'
       - 'README.md'
       - 'LICENSE'
-      - '.editorconfig'
-    branches:
-      - main
-      - master
 
 jobs:
-  test:
-    runs-on: ${{ matrix.os }}
+  test-node:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       matrix:
-        os:
-          - ubuntu-latest
-          - windows-latest
-        node: [18.x]
-
+        node: [20.x, 22.x, 24.x]
+    name: Node.js ${{ matrix.node }} Test
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Set up Node.js
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: Install modules
-        run: yarn
-      - name: Run tests
-        run: yarn test
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+
+  test-deno:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    name: Deno Compatibility Test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v1
+        with:
+          deno-version: v1.x
+      - name: Build with Node.js
+        run: |
+          npm ci
+          npm run build
+      - name: Test Deno compatibility
+        run: |
+          cat > deno_test.ts << 'EOF'
+          import { createWristbandM2MClient } from "./dist/index.esm.js";
+
+          console.log('✅ Deno successfully imported the Wristband M2M Auth SDK');
+
+          try {
+            const wristbandM2MAuth = createWristbandM2MClient({
+              wristbandApplicationVanityDomain: 'test.io',
+              clientId: 'test-client-id',
+              clientSecret: 'test-client-secret',
+            });
+
+            if (!wristbandM2MAuth) {
+              throw new Error('createWristbandM2MClient returned null/undefined');
+            }
+
+            console.log('✅ Wristband M2M Auth SDK instance created successfully in Deno');
+          } catch (error) {
+            console.error('❌ SDK instantiation failed:', error);
+            Deno.exit(1);
+          }
+          EOF
+
+          deno run deno_test.ts

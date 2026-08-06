@@ -38,33 +38,33 @@ describe('WristbandM2MClient', () => {
 
   describe('config validation', () => {
     test('throws if clientId is empty', () => {
-      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, clientId: '' }))
-        .toThrow('clientId is required');
+      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, clientId: '' })).toThrow('clientId is required');
     });
 
     test('throws if clientId is whitespace', () => {
-      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, clientId: '   ' }))
-        .toThrow('clientId is required');
+      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, clientId: '   ' })).toThrow('clientId is required');
     });
 
     test('throws if clientSecret is empty', () => {
-      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, clientSecret: '' }))
-        .toThrow('clientSecret is required');
+      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, clientSecret: '' })).toThrow('clientSecret is required');
     });
 
     test('throws if wristbandApplicationVanityDomain is empty', () => {
-      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, wristbandApplicationVanityDomain: '' }))
-        .toThrow('wristbandApplicationVanityDomain is required');
+      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, wristbandApplicationVanityDomain: '' })).toThrow(
+        'wristbandApplicationVanityDomain is required'
+      );
     });
 
     test('throws if tokenExpirationBuffer is negative', () => {
-      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, tokenExpirationBuffer: -1 }))
-        .toThrow('tokenExpirationBuffer cannot be negative');
+      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, tokenExpirationBuffer: -1 })).toThrow(
+        'tokenExpirationBuffer cannot be negative'
+      );
     });
 
     test('throws if backgroundTokenRefreshInterval is less than 60', () => {
-      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, backgroundTokenRefreshInterval: 59 }))
-        .toThrow('backgroundTokenRefreshInterval must be at least 60 seconds');
+      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, backgroundTokenRefreshInterval: 59 })).toThrow(
+        'backgroundTokenRefreshInterval must be at least 60 seconds'
+      );
     });
 
     test('constructs with minimal valid config', () => {
@@ -72,21 +72,21 @@ describe('WristbandM2MClient', () => {
     });
 
     test('constructs with full valid config', () => {
-      expect(() => createWristbandM2MClient({
-        ...BASE_CONFIG,
-        tokenExpirationBuffer: 30,
-        backgroundTokenRefreshInterval: 120,
-      })).not.toThrow();
+      expect(() =>
+        createWristbandM2MClient({
+          ...BASE_CONFIG,
+          tokenExpirationBuffer: 30,
+          backgroundTokenRefreshInterval: 120,
+        })
+      ).not.toThrow();
     });
 
     test('accepts tokenExpirationBuffer of 0', () => {
-      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, tokenExpirationBuffer: 0 }))
-        .not.toThrow();
+      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, tokenExpirationBuffer: 0 })).not.toThrow();
     });
 
     test('accepts backgroundTokenRefreshInterval of exactly 60', () => {
-      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, backgroundTokenRefreshInterval: 60 }))
-        .not.toThrow();
+      expect(() => createWristbandM2MClient({ ...BASE_CONFIG, backgroundTokenRefreshInterval: 60 })).not.toThrow();
     });
   });
 
@@ -121,8 +121,14 @@ describe('WristbandM2MClient', () => {
 
     test('clearToken forces a fresh fetch on the next call', async () => {
       fetchSpy
-        .mockResolvedValueOnce({ ok: true, json: async () => ({ ...mockTokenResponse, access_token: 'first-token' }) } as Response)
-        .mockResolvedValueOnce({ ok: true, json: async () => ({ ...mockTokenResponse, access_token: 'second-token' }) } as Response);
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ ...mockTokenResponse, access_token: 'first-token' }),
+        } as Response)
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ ...mockTokenResponse, access_token: 'second-token' }),
+        } as Response);
 
       const client = createWristbandM2MClient(BASE_CONFIG);
       expect(await client.getToken()).toBe('first-token');
@@ -264,11 +270,7 @@ describe('WristbandM2MClient', () => {
       } as Response);
 
       const client = createWristbandM2MClient(BASE_CONFIG);
-      const [t1, t2, t3] = await Promise.all([
-        client.getToken(),
-        client.getToken(),
-        client.getToken(),
-      ]);
+      const [t1, t2, t3] = await Promise.all([client.getToken(), client.getToken(), client.getToken()]);
 
       expect(t1).toBe('test-access-token');
       expect(t2).toBe('test-access-token');
@@ -280,7 +282,9 @@ describe('WristbandM2MClient', () => {
       // Simulate two callers hitting _doRefresh: first populates the token,
       // second should hit the fast-path check at the top of _doRefresh and return.
       let resolveFetch!: (value: Response) => void;
-      const blockedFetch = new Promise<Response>((resolve) => { resolveFetch = resolve; });
+      const blockedFetch = new Promise<Response>((resolve) => {
+        resolveFetch = resolve;
+      });
 
       fetchSpy.mockReturnValueOnce(blockedFetch);
 

@@ -1,6 +1,5 @@
 import { fetchM2MToken } from '../src/wristband-api-client';
-import { TokenRequestError } from '../src/types';
-import { WristbandM2MAuthConfig } from '../src/types';
+import { TokenRequestError, WristbandM2MAuthConfig } from '../src/types';
 
 const config: WristbandM2MAuthConfig = {
   clientId: 'test-client-id',
@@ -34,10 +33,7 @@ describe('fetchM2MToken', () => {
 
       await fetchM2MToken(config);
 
-      expect(fetchSpy).toHaveBeenCalledWith(
-        'https://test.wristband.dev/api/v1/oauth2/token',
-        expect.any(Object)
-      );
+      expect(fetchSpy).toHaveBeenCalledWith('https://test.wristband.dev/api/v1/oauth2/token', expect.any(Object));
     });
 
     test('sets the correct Authorization header with Base64-encoded credentials', async () => {

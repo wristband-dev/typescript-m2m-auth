@@ -130,13 +130,15 @@ export class WristbandM2MClientImpl implements WristbandM2MClient {
 
   private scheduleBackgroundRefresh(intervalMs: number): void {
     const refresh = (): void => {
-      this.refreshToken().catch(() => {
-        // Background refresh failures are silently swallowed. The next
-        // foreground getToken() call will retry if the token is still invalid.
-      }).finally(() => {
-        const handle = setTimeout(refresh, intervalMs);
-        (handle as unknown as { unref?: () => void }).unref?.();
-      });
+      this.refreshToken()
+        .catch(() => {
+          // Background refresh failures are silently swallowed. The next
+          // foreground getToken() call will retry if the token is still invalid.
+        })
+        .finally(() => {
+          const handle = setTimeout(refresh, intervalMs);
+          (handle as unknown as { unref?: () => void }).unref?.();
+        });
     };
 
     const handle = setTimeout(refresh, intervalMs);

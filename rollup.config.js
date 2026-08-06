@@ -12,14 +12,14 @@ export default [
         format: 'cjs',
         exports: 'named',
         sourcemap: true,
-        interop: 'auto'
+        interop: 'auto',
       },
       {
         file: 'dist/index.esm.js',
         format: 'es',
         exports: 'named',
-        sourcemap: true
-      }
+        sourcemap: true,
+      },
     ],
     plugins: [
       nodeResolve({ preferBuiltins: true }),
@@ -31,17 +31,17 @@ export default [
         sourceMap: true,
         compilerOptions: {
           module: 'esnext',
-          target: 'es2020'
-        }
-      })
-    ]
+          target: 'es2020',
+        },
+      }),
+    ],
   },
   {
     input: 'src/index.ts',
     output: {
       file: 'dist/index.d.ts',
-      format: 'es'
+      format: 'es',
     },
-    plugins: [dts()]
-  }
+    plugins: [dts()],
+  },
 ];
